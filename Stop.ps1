@@ -1,20 +1,33 @@
-$ErrorActionPreference='Stop'
-$tokenFile=Join-Path $PSScriptRoot 'runtime\state\control.token'
-$pidFile=Join-Path $PSScriptRoot 'runtime\state\service.pid'
-$serviceId=0
-if(Test-Path -LiteralPath $pidFile){[int]::TryParse((Get-Content -Raw -LiteralPath $pidFile).Trim(),[ref]$serviceId)|Out-Null}
-if(-not(Test-Path -LiteralPath $tokenFile)){Write-Host 'AimiliVPN is not running.';exit 0}
-$token=(Get-Content -Raw -LiteralPath $tokenFile).Trim()
-$requestError=$null
-try {
- Invoke-RestMethod -Method Post 'http://127.0.0.1:8686/api/shutdown' -Headers @{'X-Aimili-Token'=$token} -Body '{}' -ContentType application/json -TimeoutSec 5 | Out-Null
-}catch{$requestError=$_}
-$deadline=(Get-Date).AddSeconds(25)
-do {
- Start-Sleep -Milliseconds 300
- $running=$null
- if($serviceId -gt 0){$running=Get-Process -Id $serviceId -ErrorAction SilentlyContinue | Where-Object ProcessName -eq 'aimilivpn'}
-}while($running -and (Get-Date)-lt $deadline)
-if($running){if($requestError){throw $requestError};throw 'Service has not stopped yet. See logs/service.log.'}
-Write-Host 'AimiliVPN stopped. Its VPN child is stopped; other programs are unchanged.'
+[CmdletBinding()]
+param([switch]$Preview)
+$ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'scripts\Service.ps1')
+$root = [IO.Path]::GetFullPath($PSScriptRoot)
+if (-not $Preview -and -not (Test-Administrator)) {
+    $arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`""
+    $runner = Start-Process -FilePath 'powershell.exe' -Verb RunAs -WindowStyle Hidden -ArgumentList $arguments -PassThru
+    $runner.WaitForExit()
+    exit $runner.ExitCode
+}
 
+$stateDir = if ($Preview) { Join-Path $root 'preview-data\runtime\state' } else { Join-Path $root 'runtime\state' }
+$url = if ($Preview) { 'http://127.0.0.1:18686/' } else { 'http://127.0.0.1:8686/' }
+$exe = Join-Path $root 'bin\aimilivpn.exe'
+$pidFile = Join-Path $stateDir 'service.pid'
+$tokenFile = Join-Path $stateDir 'control.token'
+$service = Get-OwnedProcess $pidFile $exe
+if ($service) {
+    $requestError = $null
+    try { Invoke-Control $url $tokenFile -Shutdown | Out-Null } catch { $requestError = $_ }
+    if (-not $service.WaitForExit(18000)) {
+        if ($requestError) { throw $requestError }
+        throw 'AimiliVPN has not stopped. See logs\service.log.'
+    }
+}
+
+if (-not $Preview) {
+    $corePid = Join-Path $root 'runtime\mihomo\mihomo.pid'
+    $core = Get-OwnedProcess $corePid (Join-Path $root 'bin\mihomo.exe')
+    if ($core) { Stop-Process -InputObject $core }
+}
+Write-Host 'AimiliVPN stopped.'

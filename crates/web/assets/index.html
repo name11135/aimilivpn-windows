@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AimiliVPN · 节点管理</title>
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/assets/boot.js"></script>
+</head>
+<body>
+  <div id="startup" class="login-screen" role="status"><p>正在连接管理服务…</p></div>
+  <section id="loginScreen" class="login-screen" hidden>
+    <form id="loginForm" class="login-card">
+      <div class="brand"><span class="mark" aria-hidden="true">A</span>AimiliVPN</div>
+      <h1>登录管理台</h1>
+      <p id="loginNotice" class="notice" role="status"></p>
+      <label class="field">用户名<input id="loginUser" autocomplete="username" value="admin" required></label>
+      <label class="field">密码<input id="loginPass" type="password" autocomplete="current-password" required></label>
+      <label class="check-label remember-choice"><input id="rememberLogin" type="checkbox" checked> 在此浏览器记住登录</label>
+      <button id="loginSubmit" class="primary">登录</button>
+      <p id="loginError" class="error" role="alert"></p>
+    </form>
+  </section>
+  <div id="app" hidden>
+    <div class="workspace">
+    <main>
+      <header class="page-head">
+        <div class="brand"><span class="mark" aria-hidden="true">A</span><h1>AimiliVPN</h1></div>
+        <div class="actions utilities">
+          <button id="help" class="ghost">连接说明</button>
+          <a class="button" href="http://127.0.0.1:7929/clash" download="AimiliVPN.yaml">下载订阅 <span aria-hidden="true">↗</span></a>
+        </div>
+      </header>
+      <section class="connection" aria-label="代理连接">
+        <div class="connection-status">
+          <div class="connection-line">
+            <h2 aria-live="polite"><span id="dot" class="dot" aria-hidden="true"></span><span id="state">正在读取状态</span></h2>
+            <button id="routingShortcut" class="ghost" type="button" aria-haspopup="dialog" hidden></button>
+          </div>
+          <p id="message"></p>
+        </div>
+        <div class="exit-block">
+          <span class="muted">当前出口 IP</span>
+          <div class="exit-value"><code id="exit" class="address">—</code><button id="copyExit" class="ghost" data-copy="exit" aria-label="复制出口 IP" hidden>复制</button></div>
+        </div>
+        <div class="actions connection-actions">
+          <button id="disconnect">断开</button><button id="auto" class="primary">自动连接</button>
+        </div>
+      </section>
+      <section class="pool" aria-labelledby="poolTitle">
+        <div class="pool-controls">
+          <header class="pool-head">
+            <div class="pool-heading"><h2 id="poolTitle">节点管理</h2><span id="favCount" class="muted"></span></div>
+            <div class="actions"><button id="refresh">更新节点</button><button id="checkAll">检查全部端口</button></div>
+          </header>
+          <dl class="stats">
+            <div><dt>已保存节点</dt><dd id="total">—</dd></div>
+            <div><dt>固定宽带候选</dt><dd id="count">—</dd></div>
+            <div><dt>端口已响应</dt><dd id="reachable">—</dd></div>
+          </dl>
+          <div class="filters">
+            <label class="search-field"><span class="icon" aria-hidden="true">&#xE721;</span><input type="search" id="search" placeholder="搜索 IP、国家或运营商" aria-label="搜索节点"></label>
+            <select id="country" aria-label="筛选国家"><option value="">全部国家</option></select>
+            <select id="sort" aria-label="排序"><option value="latency">延迟优先</option><option value="country">按国家</option><option value="favorite">收藏优先</option></select>
+            <label class="check-label"><input id="onlyFav" type="checkbox"> 只看收藏</label>
+          </div>
+          <div id="selection" class="selection">
+            <div class="selection-group"><strong id="selectedCount">已选 0 个</strong><button class="ghost" id="selectAll">全选所有节点</button><button class="ghost" id="selectFiltered">全选筛选结果</button><button class="ghost" id="clearSelection" hidden>清除选择</button></div>
+            <div id="selectedActions" class="actions" hidden><button id="useSelected">保存为切换池</button><button id="checkSelected">检查所选端口</button><button id="verifySelected" class="primary">验证所选 VPN</button></div>
+          </div>
+          <div class="check-progress"><span id="checkProgress"></span><progress id="checkMeter" aria-label="端口检查进度" hidden></progress></div>
+          <div id="verifyProgress" class="verify-progress" hidden>
+            <span id="verifySummary"></span>
+            <button id="cancelVerify" hidden>取消验证并恢复连接</button>
+            <button id="dismissVerify" class="ghost" aria-label="收起验证结果" hidden>收起</button>
+          </div>
+        </div>
+        <div class="tablebox" tabindex="0" role="region" aria-label="节点列表">
+          <table role="table">
+            <colgroup><col class="col-select"><col class="col-country"><col class="col-address"><col><col class="col-status"><col class="col-actions"></colgroup>
+            <thead role="rowgroup"><tr role="row">
+              <th role="columnheader" scope="col">
+                <label class="check-label"><input id="selectPage" type="checkbox" aria-label="选择当前页" title="选择当前页"><span class="narrow-label" aria-hidden="true">选择本页</span></label>
+              </th>
+              <th role="columnheader" scope="col">国家 / 地区</th><th role="columnheader" scope="col">节点地址</th><th role="columnheader" scope="col">运营商</th><th role="columnheader" scope="col">检查状态</th><th role="columnheader" scope="col">操作</th>
+            </tr></thead>
+            <tbody id="rows" role="rowgroup"></tbody>
+          </table>
+          <div id="empty" class="empty">正在加载节点…</div>
+        </div>
+        <footer class="pager"><span id="pageInfo"></span><div class="actions"><button id="prev">上一页</button><button id="next">下一页</button></div></footer>
+      </section>
+    </main>
+    </div>
+    <div class="dock-area">
+      <nav class="dock" aria-label="管理导航">
+        <button id="poolTab" aria-current="page"><span aria-hidden="true" class="icon">&#xE8FD;</span>节点</button>
+        <button id="favoriteTab"><span aria-hidden="true" class="icon">&#xE734;</span>收藏</button>
+        <button id="logs" aria-haspopup="dialog"><span aria-hidden="true" class="icon">&#xE8A5;</span>日志</button>
+        <button id="settings" aria-haspopup="dialog"><span aria-hidden="true" class="icon">&#xE713;</span>设置</button>
+        <button id="account" aria-haspopup="dialog"><span aria-hidden="true" class="icon">&#xE77B;</span>账号</button>
+      </nav>
+    </div>
+  </div>
+  <template id="nodeRow"><tr role="row">
+    <td role="cell" class="node-pick"><input type="checkbox" data-action="select"></td>
+    <td role="cell" class="node-country"><div class="country-cell"><span data-country></span><button class="star" data-action="favorite" type="button"><span aria-hidden="true" class="icon">&#xE734;</span></button></div></td>
+    <td role="cell" class="node-address"><code class="address" data-address></code></td><td role="cell" class="node-isp" data-isp></td>
+    <td role="cell" class="node-status"><span class="pill" data-state></span><small class="substatus" data-time></small></td>
+    <td role="cell" class="node-actions"><div class="actions"><button data-action="check">检查</button><button data-action="connect">连接</button></div></td>
+  </tr></template>
+  <dialog id="settingsDialog" aria-labelledby="settingsTitle"><form id="settingsForm">
+    <h2 id="settingsTitle">连接与检查设置</h2>
+    <label class="field">连接策略<select id="routingMode"><option value="auto">自动选择</option><option value="fixed_region">固定国家</option><option value="selected">所选节点切换池</option><option value="favorites">仅使用收藏节点</option><option value="fixed_ip">固定节点</option></select></label>
+    <label class="field" id="countryField">国家范围<select id="forceCountry"></select></label>
+    <label class="field" id="fixedField">固定节点<select id="fixedNode"></select></label>
+    <label class="check-label"><input id="autoSwitch" type="checkbox"> 自动故障切换</label>
+    <div class="form-grid">
+      <label class="field">端口检查超时（毫秒）<input id="checkTimeout" type="number" min="500" max="10000" step="100" required></label>
+      <label class="field">连接探活间隔（秒）<input id="healthSeconds" type="number" min="10" max="300" required></label>
+      <label class="field">换线前连续失败次数<input id="failureThreshold" type="number" min="1" max="10" required></label>
+      <label class="field">节点源更新间隔（分钟）<input id="refreshMinutes" type="number" min="1" max="120" required></label>
+    </div>
+    <label class="field">发现国家范围（留空为全部）<input id="discoveryCountries" placeholder="例如 US,JP,KR"></label>
+    <p class="help" id="checkPolicy"></p><p class="help" id="deps"></p>
+    <p id="settingsError" class="error" role="alert"></p><div class="dialog-actions"><button type="button" data-close="settingsDialog">取消</button><button class="primary">保存设置</button></div>
+  </form></dialog>
+  <dialog id="verifyDialog" aria-labelledby="verifyTitle"><h2 id="verifyTitle">验证所选 VPN</h2><p id="verifyConfirmText"></p><p class="help">验证会逐个建立隧道并检查出口。期间当前代理会短暂断开，完成或取消后尝试恢复原连接。</p><div class="dialog-actions"><button data-close="verifyDialog">取消</button><button id="confirmVerify" class="primary">开始验证</button></div></dialog>
+  <dialog id="helpDialog" aria-labelledby="helpTitle"><h2 id="helpTitle">连接说明</h2>
+    <ol><li>选择一个节点连接，或点击「自动连接」。</li><li>等页面显示出口 IP，再在本机软件里填入代理地址。代理的用户名和密码留空。</li></ol>
+    <div class="copy-field"><label class="field">HTTP 代理<input id="httpAddress" readonly value="http://127.0.0.1:7928"></label><button data-copy="httpAddress" aria-label="复制 HTTP 代理地址">复制</button></div>
+    <div class="copy-field"><label class="field">SOCKS5 代理<input id="socksAddress" readonly value="socks5://127.0.0.1:7928"></label><button data-copy="socksAddress" aria-label="复制 SOCKS5 代理地址">复制</button></div>
+    <p class="help">如需单独填写，主机为 127.0.0.1，端口为 7928。端口响应表示收到 OpenVPN 回复，验证 VPN 后才能确认代理出口可用。固定宽带候选按运营商分类。</p>
+    <div class="dialog-actions"><button data-close="helpDialog">关闭</button></div>
+  </dialog>
+  <dialog id="accountDialog" aria-labelledby="accountTitle"><form id="accountForm">
+    <h2 id="accountTitle">账号密码</h2>
+    <label class="field">用户名<input id="accountUser" autocomplete="username" maxlength="64" required></label>
+    <label class="field">当前密码<input id="currentPass" type="password" autocomplete="current-password" required></label>
+    <label class="field">新密码<input id="newPass" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+    <label class="field">确认新密码<input id="confirmPass" type="password" autocomplete="new-password" required></label>
+    <p class="help">管理账号保存在 config\Login.txt。</p><p id="accountError" class="error" role="alert"></p>
+    <div class="dialog-actions"><button id="logout" class="ghost" type="button">退出登录</button><button type="button" data-close="accountDialog">取消</button><button class="primary">保存账号</button></div>
+  </form></dialog>
+  <dialog id="logsDialog" aria-labelledby="logsTitle"><h2 id="logsTitle">运行日志</h2><p class="help" id="logsSummary">正在读取日志…</p>
+    <div class="log-tabs"><button type="button" id="serviceLogTab" aria-pressed="true">服务日志</button><button type="button" id="openvpnLogTab" aria-pressed="false">OpenVPN 日志</button></div>
+    <pre id="logsOutput" class="logs-output" tabindex="0"></pre><div class="dialog-actions"><button type="button" data-close="logsDialog">关闭</button></div>
+  </dialog>
+  <div role="status" id="toast" hidden></div>
+</body>
+</html>

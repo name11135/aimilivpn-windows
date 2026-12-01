@@ -1,0 +1,18 @@
+[package]
+name = "aimili-web"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+aimili-model.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+wasm-bindgen = "=0.2.105"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+gloo-net = { version = "0.6", default-features = false, features = ["http", "json"] }
+gloo-timers = { version = "0.3", features = ["futures"] }
+web-sys = { version = "0.3", features = ["Clipboard", "Document", "DocumentFragment", "DomStringMap", "DomTokenList", "Element", "Event", "EventTarget", "HtmlButtonElement", "HtmlDialogElement", "HtmlElement", "HtmlFormElement", "HtmlInputElement", "HtmlOptionElement", "HtmlProgressElement", "HtmlSelectElement", "HtmlTemplateElement", "Navigator", "Node", "Storage", "Window", "console"] }

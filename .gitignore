@@ -1,7 +1,13 @@
-config/
-data/
-logs/
-runtime/state/
+/bin/
+/dist/
+/target/
+/config/
+/data/
+/logs/
+/runtime/
+/preview-data/
+/trial-data/
+*.exe
 *.tmp
 *.log
 *.pid

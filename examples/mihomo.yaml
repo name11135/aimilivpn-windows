@@ -1,0 +1,20 @@
+mixed-port: 17890
+allow-lan: false
+bind-address: 127.0.0.1
+mode: rule
+log-level: info
+
+tun:
+  enable: false
+
+# Add your own Mihomo proxy entries here and select their names in the group below.
+proxies: []
+
+proxy-groups:
+  - name: AIMILI-UPSTREAM
+    type: select
+    proxies:
+      - REJECT
+
+rules:
+  - MATCH,AIMILI-UPSTREAM

@@ -1,41 +1,55 @@
 # AimiliVPN Windows
 
-Windows &#x539F;&#x751F; VPN &#x8282;&#x70B9;&#x7BA1;&#x7406;&#x5668;&#xFF0C;&#x57FA;&#x4E8E; OpenVPN 2.6 &#x548C; Wintun&#xFF0C;&#x63D0;&#x4F9B;&#x8282;&#x70B9;&#x66F4;&#x65B0;&#x3001;&#x5BBD;&#x5E26;&#x5019;&#x9009;&#x3001;&#x7AEF;&#x53E3;&#x68C0;&#x67E5;&#x3001;VPN &#x51FA;&#x53E3;&#x9A8C;&#x8BC1;&#x3001;&#x81EA;&#x52A8;&#x6545;&#x969C;&#x5207;&#x6362;&#x548C; FlClash &#x8BA2;&#x9605;&#x3002;
+在 Windows 上查找、检查和切换 VPNGate 宽带候选节点。管理服务使用 Rust，网页交互使用 Rust 编译的 WebAssembly。本机应用可通过 HTTP 或 SOCKS5 使用验证过的 VPN 出口。
 
-## &#x529F;&#x80FD;
+[下载 Windows x64 版](https://github.com/name11135/aimilivpn-windows/releases) · [首次安装](#首次安装) · [从源码构建](#从源码构建)
 
-- &#x5408;&#x5E76; VPNGate &#x548C;&#x955C;&#x50CF;&#x6E90;&#xFF0C;&#x6BCF;&#x5C0F;&#x65F6;&#x81EA;&#x52A8;&#x5237;&#x65B0;
-- &#x56FD;&#x5BB6;&#x3001;&#x8FD0;&#x8425;&#x5546;&#x3001;&#x5EF6;&#x8FDF;&#x3001;&#x6536;&#x85CF;&#x548C;&#x5019;&#x9009;&#x7C7B;&#x578B;&#x7B5B;&#x9009;
-- &#x6279;&#x91CF; TCP &#x53EF;&#x8FBE;&#x6027;&#x68C0;&#x67E5;&#x548C;&#x9010;&#x8282;&#x70B9; VPN &#x51FA;&#x53E3;&#x9A8C;&#x8BC1;
-- &#x81EA;&#x52A8;&#x5207;&#x6362;&#x5931;&#x8D25;&#x8282;&#x70B9;&#xFF0C;&#x4F18;&#x5148;&#x4F7F;&#x7528;&#x5DF2;&#x9A8C;&#x8BC1;&#x8282;&#x70B9;
-- &#x672C;&#x673A; HTTP / SOCKS5 &#x4EE3;&#x7406;&#xFF1A;`127.0.0.1:7928`
-- FlClash &#x8BA2;&#x9605;&#xFF1A;`http://127.0.0.1:7929/clash`
-- &#x7BA1;&#x7406;&#x9875;&#x9762;&#xFF1A;`http://127.0.0.1:8686/`
-- &#x670D;&#x52A1;&#x65E5;&#x5FD7;&#x3001;OpenVPN &#x65E5;&#x5FD7;&#x548C;&#x8FD0;&#x884C;&#x8BCA;&#x65AD;
+## 从旧版升级
 
-## &#x4F7F;&#x7528;&#x65B9;&#x6CD5;
+1. 在原目录双击 `Stop.cmd`。
+2. 下载并解压 Release ZIP。将包内的 `bin/aimilivpn.exe` 和整个 `dist/` 复制到原安装目录。早期版本若把主程序放在根目录，请同时替换 `Start.cmd`、`Stop.cmd`、`Start.ps1`、`Stop.ps1` 和 `scripts/Service.ps1`，并按下文准备专用 Mihomo。
+3. 双击 `Start.cmd`，允许 Windows 的管理员权限提示。原目录的 `config/` 与 `data/` 会继续提供账号、收藏、设置、记住登录和节点归档。
 
-1. &#x53F3;&#x952E;&#x4EE5;&#x7BA1;&#x7406;&#x5458;&#x8EAB;&#x4EFD;&#x8FD0;&#x884C; `Start.cmd`&#x3002;
-2. &#x6253;&#x5F00; `http://127.0.0.1:8686/`&#xFF0C;&#x4F7F;&#x7528; `config/Login.txt` &#x4E2D;&#x7684;&#x8D26;&#x53F7;&#x5BC6;&#x7801;&#x767B;&#x5F55;&#x3002;
-3. &#x70B9;&#x51FB;&#x201C;&#x66F4;&#x65B0;&#x8282;&#x70B9;&#x201D;&#x83B7;&#x53D6;&#x5217;&#x8868;&#x3002;&#x201C;&#x68C0;&#x67E5;&#x201D;&#x53EA;&#x4EE3;&#x8868; TCP &#x7AEF;&#x53E3;&#x53EF;&#x8FBE;&#xFF0C;&#x4E0D;&#x4EE3;&#x8868; VPN &#x51FA;&#x53E3;&#x53EF;&#x7528;&#x3002;
-4. &#x53EA;&#x4F7F;&#x7528;&#x9875;&#x9762;&#x663E;&#x793A;&#x201C;&#x51FA;&#x53E3;&#x5DF2;&#x9A8C;&#x8BC1;&#x8FDE;&#x901A;&#x201D;&#x5E76;&#x663E;&#x793A;&#x51FA;&#x53E3; IP &#x7684;&#x8282;&#x70B9;&#x3002;
-5. &#x5C06; `http://127.0.0.1:7929/clash` &#x5BFC;&#x5165; FlClash&#x3002;
-6. &#x8FD0;&#x884C; `Stop.cmd` &#x505C;&#x6B62;&#x670D;&#x52A1;&#x548C; VPN &#x5B50;&#x8FDB;&#x7A0B;&#x3002;
+## 首次安装
 
-## &#x76EE;&#x5F55;
+下载 `AimiliVPN-Windows-v0.1.0-x64.zip` 并完整解压。Windows x64 安装还需要 OpenVPN、Wintun 和您自己的 Mihomo 上游。
 
-- `config`&#xFF1A;&#x8BBE;&#x7F6E;&#x3001;&#x6536;&#x85CF;&#x548C;&#x7BA1;&#x7406;&#x8D26;&#x53F7;
-- `data`&#xFF1A;&#x8282;&#x70B9;&#x6E90;&#x3001;IP &#x4FE1;&#x606F;&#x548C;&#x5B8C;&#x6574;&#x8282;&#x70B9;&#x7F13;&#x5B58;
-- `runtime`&#xFF1A;OpenVPN/Wintun &#x7EC4;&#x4EF6;&#x548C;&#x4E34;&#x65F6;&#x72B6;&#x6001;
-- `logs`&#xFF1A;&#x670D;&#x52A1;&#x548C; OpenVPN &#x65E5;&#x5FD7;
+1. 安装带 Wintun 的 Windows x64 版 [OpenVPN Community 2.6](https://openvpn.net/community-downloads/)。Aimili 会从安装目录的 `runtime/openvpn26/OpenVPN/bin/` 或系统的 `OpenVPN/bin/` 中查找 `openvpn.exe` 与 `wintun.dll`。自定义位置可通过 `OPENVPN_EXE` 指定绝对路径。
+2. 下载 [Mihomo](https://github.com/MetaCubeX/mihomo/releases) 的 Windows x64 核心，把解压后的程序放到 `bin/mihomo.exe`。把 [`examples/mihomo.yaml`](examples/mihomo.yaml) 复制到 `config/mihomo/config.yaml`，在 `proxies` 填入自己的上游，在 `AIMILI-UPSTREAM` 分组加入对应的节点名并选用它。示例只监听本机，默认使用 `REJECT`。
+3. 双击 `Start.cmd`，允许管理员权限提示。首次生成的管理账号见 `config/Login.txt`。勾选「在此浏览器记住登录」后，重启 Aimili 仍可在同一浏览器进入。
 
-&#x6BCF;&#x6B21;&#x66F4;&#x65B0;&#x540E;&#xFF0C;&#x5B8C;&#x6574;&#x8282;&#x70B9;&#x4F1A;&#x4FDD;&#x5B58;&#x5230; `data/nodes-cache.json`&#x3002;&#x4E0B;&#x6B21;&#x542F;&#x52A8;&#x4F1A;&#x4F18;&#x5148;&#x62C9;&#x53D6;&#x65B0;&#x6570;&#x636E;&#xFF0C;&#x62C9;&#x53D6;&#x5931;&#x8D25;&#x65F6;&#x4ECE;&#x7F13;&#x5B58;&#x6062;&#x590D;&#x3002;
+## 使用代理
 
-## &#x6784;&#x5EFA;
+| 用途 | 本机地址 |
+| --- | --- |
+| 管理页 | `http://127.0.0.1:8686/` |
+| HTTP / SOCKS5 | `127.0.0.1:7928` |
+| FlClash 订阅 | `http://127.0.0.1:7929/clash` |
+| Aimili 专用 Mihomo | `127.0.0.1:17890` |
 
-&#x5B89;&#x88C5; Go &#x540E;&#x8FD0;&#x884C; `Build.cmd` &#x751F;&#x6210; `aimilivpn.exe`&#x3002;Windows &#x8FD0;&#x884C;&#x9700;&#x8981;&#x7BA1;&#x7406;&#x5458;&#x6743;&#x9650;&#x4EE5;&#x521B;&#x5EFA; Wintun &#x7F51;&#x5361;&#x3002;
+在管理页更新节点，按国家或运营商筛选，选中一条节点连接。等页面出现「出口已验证连通」和出口 IP，再让本机应用使用 `7928`。也可以把订阅地址导入本机 FlClash。
 
-## &#x8BF4;&#x660E;
+Aimili 通过 `17890` 建立 OpenVPN 隧道。隧道未就绪时，本地代理拒绝出站。端口检查校验 OpenVPN 响应，出口验证还会建立隧道并检查实际出口。VPNGate 志愿节点的可用性会变化，宽带标签来自运营商分类。
 
-VPNGate &#x8282;&#x70B9;&#x6765;&#x81EA;&#x516C;&#x5F00;&#x5FD7;&#x613F;&#x8005;&#x7F51;&#x7EDC;&#xFF0C;&#x53EF;&#x7528;&#x6027;&#x4F1A;&#x968F;&#x65F6;&#x95F4;&#x53D8;&#x5316;&#x3002;TCP &#x53EF;&#x8FBE;&#x4E0D;&#x4EE3;&#x8868; VPN &#x63E1;&#x624B;&#x6210;&#x529F;&#x6216;&#x51FA;&#x53E3;&#x53EF;&#x7528;&#x3002;
+双击 `Stop.cmd` 关闭本目录启动的服务。服务日志和 OpenVPN 日志可在管理页查看，也可直接查看 `logs/`。
 
+## 从源码构建
+
+在 Windows x64 安装 Rust MSVC 工具链以及 Visual Studio 的「使用 C++ 的桌面开发」组件，再运行下列命令。
+
+```powershell
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.105 --locked
+.\Build.cmd
+```
+
+`crates/server` 提供 Windows 服务，`crates/web` 提供浏览器交互，`crates/model` 定义两端共用的数据格式。构建会运行 Rust 测试，并生成 `bin/aimilivpn.exe` 和 `dist/`。
+
+如果只想看管理页，可用独立预览模式。预览在 `http://127.0.0.1:18686/`，账号从 `preview-data/config/Login.txt` 查看。
+
+```powershell
+.\Start.ps1 -Preview
+.\Stop.ps1 -Preview
+```
+
+节点来源与原项目见 [OpenMili/aimili-vpngate](https://github.com/OpenMili/aimili-vpngate)。
